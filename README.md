@@ -13,7 +13,12 @@ Es estática: HTML, CSS y JS sin build ni dependencias.
 - Cuenta: **Welinton Labs** (nunca cuentas de Tótem).
 - Hosting recomendado: GitHub Pages (o Firebase Hosting). Necesita HTTPS para que funcione el service worker.
 - Subir los archivos tal cual a la raíz del sitio. Rutas relativas: funciona también en una subcarpeta.
-- Al cambiar contenido, subir la versión de caché en `sw.js` (`opos-v1` → `opos-v2`) para que los móviles se actualicen.
+
+## Actualizaciones
+- Basta con publicar los archivos cambiados. En el móvil se cierra la app del todo y se vuelve a abrir (con conexión); no hay que desinstalar.
+- GitHub Pages tarda uno o dos minutos en publicar cada cambio.
+- Sin conexión, o si la red tarda más de 4 segundos, se usa la última copia guardada.
+- No hace falta cambiar la versión de caché de `sw.js`. Si se añade un archivo nuevo, incluirlo en la lista `F` para que funcione sin conexión.
 
 ## Comprobar tras publicar
 1. Abrir la URL en el móvil (Chrome en Android, Safari en iPhone).
