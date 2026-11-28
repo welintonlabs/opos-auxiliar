@@ -157,15 +157,24 @@ function review(){
  $('tst').onclick=()=>say('Hola Eli. Vamos a por la plaza.');
 }
 const PLAN=[['2026-11-30','Prepárate: haz un examen antiguo del INAP sin estudiar'],['2026-12-07','Crea la rutina: 3 bloques de 25 min'],['2026-12-14','Ajusta tu horario'],['2026-12-21','Navidad: solo 1 lección al día'],['2026-12-28','Navidad: solo 1 lección al día'],
-['2027-01-04','Ofimática II.1–2'],['2027-01-11','Ofimática II.3'],['2027-01-18','Ofimática II.4'],['2027-01-25','Ofimática II.5–6'],['2027-02-01','Ofimática II.7 y II.12'],['2027-02-08','Word 365'],['2027-02-15','Excel 365'],['2027-02-22','Access, Outlook y Teams'],
+['2027-01-04','Bloque II · temas 1 y 2: atención e información al ciudadano'],['2027-01-11','Bloque II · tema 3: documento, registro y archivo'],['2027-01-18','Bloque II · tema 4: administración electrónica'],['2027-01-25','Bloque II · temas 5 y 6: informática básica y Windows'],['2027-02-01','Bloque II · temas 7 y 12: explorador de Windows e Internet'],['2027-02-08','Bloque II · tema 8: Word 365'],['2027-02-15','Bloque II · tema 9: Excel 365'],['2027-02-22','Bloque II · temas 10 y 11: Access, Outlook y Teams'],
 ['2027-03-01','Tema 1 · Constitución'],['2027-03-08','Temas 2–3'],['2027-03-15','Temas 4–5'],['2027-03-22','Temas 6–7'],['2027-03-29','Temas 8–9'],['2027-04-05','Tema 10'],['2027-04-12','Tema 11 · Procedimiento'],['2027-04-19','Temas 12–13'],['2027-04-26','Temas 14–16'],
-['2027-05-03','Repaso ofimática'],['2027-05-10','Repaso temas 1–8'],['2027-05-17','Repaso temas 9–16'],['2027-05-24','Repasa solo tus fallos'],['2027-05-31','Simulacros completos (2 por semana)'],['2027-06-07','Simulacros completos'],['2027-06-14','Último ajuste: dormir bien']];
+['2027-05-03','Repaso del Bloque II'],['2027-05-10','Repaso temas 1–8'],['2027-05-17','Repaso temas 9–16'],['2027-05-24','Repasa solo tus fallos'],['2027-05-31','Simulacros completos (2 por semana)'],['2027-06-07','Simulacros completos'],['2027-06-14','Último ajuste: dormir bien']];
+// Convocatoria publicada en el BOE el 26-11-2026. El fin de plazo es un cálculo propio (20 días hábiles).
+function convocatoria(){
+ const cerrado=new Date()>=new Date('2026-12-30T00:00');
+ return `<div class="card"><h2>Convocatoria 2026</h2>
+ <p>${cerrado?'El plazo de solicitud terminó, según nuestro cálculo, el <b>29 de diciembre de 2026</b>.':'Presenta tu solicitud <b>antes de que acabe el 29 de diciembre de 2026</b> (20 días hábiles, cálculo propio). Confírmalo en la sede del INAP y no apures.'}</p>
+ <p class="mut">Examen único en dos partes, 110 minutos: hasta 60 preguntas (30 del Bloque I y 30 psicotécnicas) y hasta 50 del Bloque II. Cada error resta 1/3; en blanco no resta.</p>
+ <a href="https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24839" target="_blank" rel="noopener" style="color:var(--blue)">Ver la convocatoria en el BOE</a></div>`;
+}
 function plan(){
  const now=new Date();let cur=-1;PLAN.forEach((w,i)=>{const a=new Date(w[0]+'T00:00'),b=new Date(a);b.setDate(b.getDate()+7);if(now>=a&&now<b)cur=i});
  const fmt=s=>new Date(s+'T12:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'});
- M.innerHTML=`<h1>Tu plan</h1><p class="mut">Cada día: 1 lección aquí + 10 min de psicotécnicos. Examen estimado: junio 2027.</p>
+ M.innerHTML=`<h1>Tu plan</h1><p class="mut">Cada día: 1 lección aquí + 10 min de psicotécnicos. La convocatoria no fija la fecha del examen: junio de 2027 es solo una estimación.</p>
+ ${convocatoria()}
  ${PLAN.map((w,i)=>`<label class="wk${i===cur?' cur':''}${S.plan[i]?' done':''}"><input type="checkbox" data-i="${i}" ${S.plan[i]?'checked':''}><div><span class="mut">${fmt(w[0])}${i===cur?' · ahora':''}</span><div class="t">${esc(w[1])}</div></div></label>`).join('')}
- <p class="mut" style="margin-top:14px">La app cubre los 16 temas de leyes. Ofimática aún no tiene lecciones aquí.</p>`;
+ <p class="mut" style="margin-top:14px">La app tiene lecciones de los 16 temas del Bloque I. El Bloque II (12 temas) aún no tiene lecciones aquí.</p>`;
  M.querySelectorAll('input[data-i]').forEach(c=>c.onchange=()=>{S.plan[c.dataset.i]=c.checked;save();plan()});
 }
 // Huecos de un tema, cada uno enlazado con la ficha de la que sale.
