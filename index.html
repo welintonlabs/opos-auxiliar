@@ -13,8 +13,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: animada y corta, como un juego; nunca regaña
-   IDEA: un camino de casillas, como un juego de mesa, con racha de días
-   PICTURE: el camino en zigzag de 16 temas es la pantalla principal
+   IDEA: sesiones de 1 hora que alternan juegos distintos, tres por semana
+   PICTURE: la próxima sesión arriba, con sus bloques, y debajo los capítulos
    COLOUR and TYPE: cobalto, subrayador amarillo, verde solo para aciertos; Lexend para leer fácil
    LAYOUT: una columna de móvil, botones grandes abajo */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b0f1e);--ink:light-dark(#111827,#eef1fb);--soft:light-dark(#eef2ff,#161c33);--line:light-dark(#d5dcf5,#2a3255);--blue:light-dark(#1240e0,#7d9bff);--blue2:light-dark(#0b2aa3,#4c6fe0);--hl:#ffd60a;--ok:light-dark(#0f8a4b,#3ddc84);--okbg:light-dark(#dcf7e8,#0f2d1e);--ko:light-dark(#c2261d,#ff7a6e);--kobg:light-dark(#fde4e1,#3a1512);--mut:light-dark(#4b5563,#a8b0c8)}
@@ -40,14 +40,21 @@ button.pri:disabled{opacity:.45}
 .day{display:flex;flex-direction:column;align-items:center;font-size:13px;color:var(--mut);gap:3px}
 .day b{width:30px;height:30px;border-radius:50%;background:var(--line);display:grid;place-items:center}
 .day.on b{background:#ff8a00;color:#fff}
-.path{display:flex;flex-direction:column;align-items:center;gap:18px;padding:10px 0 20px}
-.node{display:flex;flex-direction:column;align-items:center;gap:6px;width:200px;text-align:center;font-size:14px;line-height:1.25}
-.node button{width:84px;height:84px;border-radius:50%;padding:0;font-size:26px;font-weight:700;background:var(--blue);color:#fff;border:0;border-bottom:7px solid var(--blue2);position:relative}
-.node.lv3 button{background:#e6b800;border-bottom-color:#a37f00;color:#1a1500}
-.node.next button{box-shadow:0 0 0 6px var(--hl)}
-.lvl{display:flex;gap:4px}.lvl i{width:12px;height:12px;border-radius:50%;background:var(--line)}.lvl i.on{background:#e6b800}
 .unit{width:100%;background:var(--blue);color:#fff;border-radius:16px;padding:14px 16px;margin:6px 0}
 .unit .mut{color:#dfe6ff}
+.tema{font-size:17px;margin:22px 0 10px}
+.cap{display:flex;gap:12px;align-items:center;text-align:left;margin-bottom:8px;border-bottom-width:4px;line-height:1.3;font-size:16px}
+.cap b{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff;font-size:15px}
+.cap span{flex:1}.cap small{display:block;color:var(--mut);font-size:13px}
+.cap.done{border-color:var(--ok)}.cap.done b{background:var(--ok);color:var(--bg)}
+.cap.next{border-color:var(--blue);box-shadow:0 0 0 4px var(--hl)}
+button.sec{margin-top:10px}
+.bloques{list-style:none;margin:0 0 14px;padding:0;font-size:15px}
+.bloques li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.bloques li.ok{color:var(--mut);text-decoration:line-through}.bloques li.ahora{font-weight:700;color:var(--blue)}
+.puntos{display:flex;gap:10px;margin:8px 0 0}.puntos i{flex:1;height:14px;border-radius:7px;background:var(--line)}.puntos i.on{background:#ff8a00}
+.reloj{font-weight:700;font-variant-numeric:tabular-nums}
+.frase{text-align:left;margin-bottom:10px;border-bottom-width:4px;font-size:17px}.frase small{display:block;color:var(--mut);font-size:13px}
 .top{display:flex;gap:12px;align-items:center;margin-bottom:18px}
 .top button{width:44px;min-height:44px;padding:0;border:0;font-size:24px;background:none}
 .top .bar{flex:1}
@@ -95,7 +102,7 @@ input[type=range]{width:100%;accent-color:var(--blue)}
 <body>
 <div id="app">
 <header id="hdr">
-  <div class="stat" title="Racha"><svg viewBox="0 0 24 24"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-3 0-7 1-9.5z" fill="#ff8a00"/><path d="M12 13c.8 1.5 2 2.3 2 4a2 2 0 0 1-4 0c0-1.2.8-2.2 2-4z" fill="#ffd60a"/></svg><span id="sk">0</span></div>
+  <div class="stat" title="Sesiones hechas"><svg viewBox="0 0 24 24"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-3 0-7 1-9.5z" fill="#ff8a00"/><path d="M12 13c.8 1.5 2 2.3 2 4a2 2 0 0 1-4 0c0-1.2.8-2.2 2-4z" fill="#ffd60a"/></svg><span id="sk">0</span></div>
   <div class="stat" title="Puntos"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="#ffd60a" stroke="#a37f00" stroke-width="1.2" stroke-linejoin="round"/></svg><span id="xp">0</span></div>
   <div class="stat" title="Fallos para repasar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span id="fl">0</span></div>
 </header>
@@ -108,11 +115,12 @@ input[type=range]{width:100%;accent-color:var(--blue)}
 </div></nav>
 <script src="questions.js"></script>
 <script src="lessons.js"></script>
+<script src="ampliacion.js"></script>
 <script>
 {
 const T=window.TEMAS,Q=window.PREGUNTAS.map((r,i)=>({id:i,t:r[0],q:r[1],o:r[2],a:r[3],e:r[4]})),L=window.LECCIONES;
 const K='oposAux:v1',GOAL=20;
-let S={xp:0,days:{},lv:{},fails:[],plan:{},rate:.9,auto:true};
+let S={xp:0,days:{},lv:{},fails:[],plan:{},cap:{},med:{},ultimo:null,ses:null,hechas:[],record:0,rate:.9,auto:true};
 try{Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id),M=$('main');
@@ -121,8 +129,9 @@ const neg=s=>esc(s).replace(/\b(NO|EXCEPTO|INCORRECTA|FALSA)\b/g,'<mark>$1</mark
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>dkey(new Date());
-function streak(){let n=0,d=new Date();if(!S.days[dkey(d)])d.setDate(d.getDate()-1);while(S.days[dkey(d)]){n++;d.setDate(d.getDate()-1)}return n}
-function hdr(){$('sk').textContent=streak();$('xp').textContent=S.xp;$('fl').textContent=S.fails.length}
+const lunes=(d=new Date())=>{const x=new Date(d);x.setDate(x.getDate()-(x.getDay()+6)%7);return dkey(x)};
+const estaSemana=()=>S.hechas.filter(h=>h.dia>=lunes()).length;
+function hdr(){$('sk').textContent=S.hechas.length;$('xp').textContent=S.xp;$('fl').textContent=S.fails.length}
 let voice=null;function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/es-ES/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null}catch(e){}}
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
 function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';if(voice)u.voice=voice;u.rate=S.rate;speechSynthesis.speak(u)}catch(e){}}
@@ -132,138 +141,307 @@ let tab='home';
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
 function showTabs(on){$('tabs').style.display=on?'':'none';$('hdr').style.display=on?'':'none'}
 function render(){stop();showTabs(true);document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));hdr();({home,review,plan})[tab]();scrollTo(0,0)}
+const META=20; // minutos por capítulo
+const CAPS=T.flatMap((t,i)=>window.CAPITULOS[i+1].map((c,k,todos)=>({id:(i+1)+'-'+(k+1),num:(i+1)+'.'+(k+1),n:i+1,titulo:c[0],fichas:c[1],preg:c[2],cierraTema:k===todos.length-1})));
+const capDe=id=>CAPS.find(c=>c.id===id);
+const mins=seg=>Math.floor(seg/60);
 function home(){
- const xpT=S.days[today()]||0,next=T.findIndex((_,i)=>(S.lv[i+1]||0)<3);
- let w='';for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);w+=`<div class="day${S.days[dkey(d)]?' on':''}"><b>${S.days[dkey(d)]?'✓':''}</b>${'DLMXJVS'[d.getDay()]}</div>`}
- M.innerHTML=`<div class="goal"><div class="row" style="margin:0 0 8px"><b>Meta de hoy</b><span class="mut">${Math.min(xpT,GOAL)} / ${GOAL} XP</span></div><div class="bar"><i style="width:${Math.min(100,xpT/GOAL*100)}%"></i></div><div class="week">${w}</div></div>
- <div class="unit"><b>Bloque I · Organización pública</b><div class="mut">16 temas · empieza por arriba</div></div>
- <div class="path">${T.map((t,i)=>{const n=i+1,lv=S.lv[n]||0,off=[0,60,80,60,0,-60,-80,-60][i%8];
-  return `<div class="node${lv>=3?' lv3':''}${i===next?' next':''}" style="transform:translateX(${off}px)"><button data-n="${n}" aria-label="Tema ${n}">${lv>=3?'★':n}</button><div class="lvl">${[1,2,3].map(k=>`<i class="${lv>=k?'on':''}"></i>`).join('')}</div><span>${esc(t)}</span></div>`}).join('')}</div>`;
- M.querySelectorAll('.node button').forEach(b=>b.onclick=()=>lesson(+b.dataset.n));
+ const sig=CAPS.find(c=>!S.cap[c.id]),hechos=CAPS.filter(c=>S.cap[c.id]).length,sem=estaSemana();
+ const ses=S.ses||nuevaSesion();
+ M.innerHTML=`<div class="goal"><div class="row" style="margin:0"><b>Esta semana</b><span class="mut">${sem} de 3 sesiones</span></div><div class="puntos">${[0,1,2].map(i=>`<i class="${i<sem?'on':''}"></i>`).join('')}</div></div>
+ <div class="card"><h2>Sesión ${S.hechas.length+1}${S.ses?' a medias':' · 1 hora'}</h2>
+ ${S.ses?`<p class="mut">Llevas ${mins(S.ses.seg)} minutos.</p>`:S.hechas.some(h=>h.dia===today())?'<p class="mut">Hoy ya has hecho una sesión ✓</p>':''}
+ ${lista(ses)}<button class="pri" id="ses">${S.ses?'Continuar':'Empezar'}</button></div>
+ <div class="unit"><b>Bloque I · Organización pública</b><div class="mut">16 temas · ${CAPS.length} capítulos · ${hechos} hechos</div></div>
+ <p class="mut">Las sesiones siguen el orden solas. Toca un capítulo si quieres practicarlo aparte.</p>
+ ${T.map((t,i)=>`<h2 class="tema">Tema ${i+1} · ${esc(t)}</h2>`+CAPS.filter(c=>c.n===i+1).map(c=>{const h=S.cap[c.id],m=S.med[c.id];
+  return `<button class="cap${h?' done':''}${sig&&c.id===sig.id?' next':''}" data-c="${c.id}"><b>${h?'✓':c.num}</b><span>${esc(c.titulo)}<small>${m?'A medias':h?'Hecho '+h.veces+(h.veces>1?' veces':' vez'):c.fichas.length+' fichas'}</small></span></button>`}).join('')).join('')}`;
+ $('ses').onclick=()=>{if(!S.ses){S.ses=ses;save()}portadaSesion()};
+ M.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>capitulo(b.dataset.c));
 }
+
+// ---------- Sesión de 1 hora ----------
+// Dos capítulos nuevos y uno de repaso, separados por juegos distintos.
+function nuevaSesion(){
+ const nuevos=CAPS.filter(c=>!S.cap[c.id]).slice(0,2);
+ const viejos=CAPS.filter(c=>S.cap[c.id]).sort((a,b)=>S.cap[a.id].cuando-S.cap[b.id].cuando);
+ while(nuevos.length<2&&viejos.length)nuevos.push(viejos.shift());
+ const repaso=viejos[0]||nuevos[0];
+ const cap=(c,rondas)=>rondas.map(r=>({t:'cap',id:c.id,r}));
+ const completo=c=>cap(c,['aprende','caza','test','memoria']);
+ return{i:0,ok:0,ko:0,seg:0,nota:null,rayo:null,caps:[...nuevos.map(c=>c.id),repaso.id],fases:[
+  ...(CAPS.some(c=>S.cap[c.id])?[{t:'calent'}]:[]),...completo(nuevos[0]),{t:'psico'},...(nuevos[1]?completo(nuevos[1]):[]),
+  {t:'descanso'},{t:'rayo'},...cap(repaso,['vf','memoria']),{t:'examen'}]};
+}
+const BLOQUES={calent:['Calentamiento',7],psico:['Reto psicotécnico',8],descanso:['Descanso',3],rayo:['Relámpago',3],examen:['Mini examen',10]};
+// Agrupa las rondas seguidas de un mismo capítulo en un solo bloque.
+function bloquesDe(ses){
+ const out=[];
+ ses.fases.forEach((f,i)=>{const u=out[out.length-1];
+  if(f.t==='cap'&&u&&u.id===f.id&&u.fin===i-1){u.fin=i;return}
+  const c=f.t==='cap'&&capDe(f.id),repaso=f.t==='cap'&&f.r==='vf';
+  out.push({id:f.id,ini:i,fin:i,nombre:c?(repaso?'Repaso ':'Capítulo ')+c.num+' · '+c.titulo:BLOQUES[f.t][0],min:c?(repaso?5:10):BLOQUES[f.t][1]})});
+ return out;
+}
+const lista=ses=>`<ul class="bloques">${bloquesDe(ses).map(b=>`<li class="${S.ses&&ses.i>b.fin?'ok':S.ses&&ses.i>=b.ini?'ahora':''}"><span>${esc(b.nombre)}</span><span class="mut">${b.min}′</span></li>`).join('')}</ul>`;
+function portadaSesion(){
+ const m=S.ses;if(m.i>=m.fases.length)return finSesion();
+ const f=m.fases[m.i],c=f.t==='cap'&&capDe(f.id),[nombre,texto]=f.t==='cap'?RONDAS[f.r]:RONDAS[f.t];
+ showTabs(false);stop();
+ M.innerHTML=`<div class="top"><button id="x" aria-label="Salir">✕</button><div class="bar"><i style="width:${m.i/m.fases.length*100}%"></i></div></div>
+ <div class="card center">${c?`<p class="mut">Capítulo ${c.num} · ${esc(c.titulo)}</p>`:''}<h2>${nombre}</h2><p>${texto}</p></div>
+ <p class="center">Llevas <b>${mins(m.seg)} minutos</b></p>${lista(m)}
+ <button class="pri" id="go">${f.t==='descanso'?'Ya he descansado':'Empezar'}</button>`;
+ scrollTo(0,0);
+ $('x').onclick=()=>{tab='home';render()};
+ const avanza=({ok=0,ko=0,blank=0,seg=0})=>{
+  m.ok+=ok;m.ko+=ko;m.seg+=seg;suma(ok);
+  if(f.t==='examen'){const n=ok+ko+blank;m.nota=n?Math.max(0,(ok-ko/3)/n*10):0}
+  if(f.t==='rayo'){m.rayo=ok;S.record=Math.max(S.record,ok)}
+  m.i++;
+  const sig=m.fases[m.i];
+  if(c&&!(sig&&sig.t==='cap'&&sig.id===f.id))marcaCapitulo(f.id);
+  save();portadaSesion()};
+ $('go').onclick=()=>{
+  if(f.t==='descanso')return avanza({seg:180});
+  const propios=m.caps.map(capDe),vistos=[...new Set([...propios,...CAPS.filter(x=>S.cap[x.id])])];
+  if(f.t==='cap')return run(pasosDe(c,f.r),c.titulo,{repite:true,alTerminar:avanza});
+  if(f.t==='calent')return run(calentamiento(propios[0]),nombre,{repite:true,alTerminar:avanza});
+  if(f.t==='psico')return run(psicotecnicos(30),nombre,{limite:480,alTerminar:avanza});
+  if(f.t==='rayo'){const base=vistos.flatMap(huecosCap);return run([...shuf(base),...shuf(base)].slice(0,150).map(h=>({...modo(h,'vf'),rapido:true})),nombre,{limite:180,alTerminar:avanza})}
+  // Mini examen: la mitad de lo de hoy y la mitad de todo lo visto.
+  const hoy=shuf(propios.flatMap(mcCap)).slice(0,10),resto=shuf(vistos.flatMap(mcCap).filter(x=>!hoy.some(y=>y.q.id===x.q.id)));
+  run(shuf([...hoy,...resto.slice(0,20-hoy.length)]),nombre,{exam:true,limite:600,alTerminar:avanza});
+ };
+}
+function marcaCapitulo(id){S.cap[id]={veces:(S.cap[id]?S.cap[id].veces:0)+1,dia:today(),cuando:Date.now()}}
+function finSesion(){
+ const m=S.ses;S.hechas.push({dia:today(),seg:m.seg});S.ses=null;suma(20);save();
+ celebra('¡Sesión completada!',`Sesión ${S.hechas.length}`,`<div class="big">${mins(m.seg)} min</div><p>${m.ok} aciertos · ${m.ko} fallos</p>${m.rayo===null?'':`<p>Relámpago: <b>${m.rayo}</b> aciertos · récord ${S.record}</p>`}${m.nota===null?'':`<p><b>Mini examen: ${m.nota.toFixed(1)} / 10</b></p>`}`,'home');
+}
+
+// ---------- Psicotécnicos (ejercicios generados al azar) ----------
+const ent=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function pregunta(q,bien,falsas,e){
+ const o=[String(bien)];for(const f of falsas.map(String))if(o.length<4&&!o.includes(f))o.push(f);
+ for(let k=2;o.length<4;k++){const f=String(Number(bien)+k);if(!o.includes(f))o.push(f)}
+ return{k:'mc',psico:true,q:{id:-1,q,o,a:0,e}};
+}
+const ABC='ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
+const APELLIDOS=['García','Garcés','Garrido','Gómez','González','Gil','Martín','Martínez','Marín','Márquez','Molina','Moreno','López','Lozano','Llorente','León','Pérez','Peña','Pereira','Prieto','Sánchez','Sanz','Santos','Serrano'];
+const PSICO=[
+ ()=>{const a=ent(1,20),k=ent(2,9),tipo=ent(0,2);let v=[a],regla;
+  for(let i=1;i<5;i++)v.push(tipo===0?v[i-1]+k:tipo===1?v[i-1]+k+i-1:v[i-1]*2);
+  regla=tipo===0?'Se suma '+k+' cada vez.':tipo===1?'Lo que se suma crece de uno en uno.':'Cada número es el doble del anterior.';
+  const r=v.pop();return pregunta('¿Qué número sigue? '+v.join(', ')+', …',r,shuf([r+1,r-1,r+k,r-2,r+2]),regla)},
+ ()=>{const p=[10,15,20,25,30,40,50,75][ent(0,7)],b=ent(2,30)*20,r=p*b/100;return pregunta('¿Cuánto es el '+p+' % de '+b+'?',r,shuf([r+b/20,r+10,r-b/20,r*2,r+1]),b+' × '+p+' / 100 = '+r)},
+ ()=>{const u=ent(2,12),n=ent(2,6),m=ent(7,15),r=u*m;return pregunta('Si '+n+' carpetas cuestan '+u*n+' €, ¿cuánto cuestan '+m+'?',r,shuf([r+u,r-u,r+n,u*n+m,r+1]),'Cada una cuesta '+u+' €.')},
+ ()=>{const salto=ent(2,4),i=ent(0,ABC.length-1-salto*4),v=[0,1,2,3,4].map(k=>ABC[i+k*salto]),r=v.pop(),j=ABC.indexOf(r);return pregunta('¿Qué letra sigue? '+v.join(', ')+', … (alfabeto español, con Ñ)',r,shuf([ABC[j-1],ABC[(j+1)%27],ABC[j-2],ABC[(j+2)%27]]),'Se avanza de '+salto+' en '+salto+'.')},
+ ()=>{const c=shuf(APELLIDOS).slice(0,4),orden=c.slice().sort((a,b)=>a.localeCompare(b,'es'));return pregunta('¿Qué apellido va primero en orden alfabético?',orden[0],orden.slice(1),'Orden: '+orden.join(', ')+'.')},
+ ()=>{const L='BDKMNPRSTVXZ23456789',az=()=>L[ent(0,L.length-1)],c=Array.from({length:7},az).join('');
+  const cambia=()=>{const i=ent(0,6);let x=az();while(x===c[i])x=az();return c.slice(0,i)+x+c.slice(i+1)};
+  return pregunta('¿Cuál es idéntico a «'+c+'»?',c,[cambia(),cambia(),cambia(),cambia(),cambia()],'Compara carácter a carácter.')}];
+const psicotecnicos=n=>Array.from({length:n},(_,i)=>PSICO[i%PSICO.length]());
 function review(){
  const f=S.fails.length;
  M.innerHTML=`<h1>Repasar</h1><p class="mut">Aquí van las preguntas que fallas. Cuando la aciertas, desaparece.</p>
  <div class="card center"><div class="big">${f}</div><p>preguntas por repasar</p><button class="pri" id="rv" ${f?'':'disabled'}>Repasar fallos</button></div>
- <div class="card"><h2>Test rápido</h2><p class="mut">10 preguntas al azar de todos los temas que ya has empezado.</p><button class="pri" id="mx">Empezar</button></div>
+ <div class="card"><h2>Test rápido</h2><p class="mut">10 preguntas al azar de los capítulos que ya has hecho.</p><button class="pri" id="mx">Empezar</button></div>
  <div class="card"><h2>Simulacro de leyes</h2><p class="mut">30 preguntas, como el examen: el fallo resta 1/3 y puedes dejar en blanco.</p><button class="pri" id="sim">Empezar</button></div>
  <div class="card"><h2>Audio</h2><div class="row"><span>Velocidad</span><b id="rt">${S.rate.toFixed(1)}×</b></div><input type="range" min="0.6" max="1.3" step="0.1" value="${S.rate}" id="rate"><div class="row"><span>Leer fichas solas</span><input type="checkbox" id="auto" ${S.auto?'checked':''} style="width:24px;height:24px"></div><button class="listen" id="tst">${spk} Probar voz</button></div>`;
- $('rv').onclick=()=>run(shuf(S.fails.map(i=>Q[i])).slice(0,10).map(q=>({k:'mc',q})),'Repaso',0);
- const started=T.map((_,i)=>i+1).filter(n=>S.lv[n]);const pool=Q.filter(q=>started.length?started.includes(q.t):true);
- $('mx').onclick=()=>run(shuf(pool).slice(0,10).map(q=>({k:'mc',q})),'Test',0);
- $('sim').onclick=()=>run(shuf(Q).slice(0,30).map(q=>({k:'mc',q})),'Simulacro',0,true);
+ $('rv').onclick=()=>run(shuf(S.fails.map(i=>Q[i])).slice(0,10).map(q=>({k:'mc',q})),'Repaso');
+ const hechos=CAPS.filter(c=>S.cap[c.id]),pool=hechos.length?hechos.flatMap(c=>c.preg.map(i=>Q[i])):Q;
+ $('mx').onclick=()=>run(shuf(pool).slice(0,10).map(q=>({k:'mc',q})),'Test');
+ $('sim').onclick=()=>run(shuf(Q).slice(0,30).map(q=>({k:'mc',q})),'Simulacro',{exam:true});
  $('rate').oninput=e=>{S.rate=+e.target.value;$('rt').textContent=S.rate.toFixed(1)+'×';save()};
  $('auto').onchange=e=>{S.auto=e.target.checked;save()};
  $('tst').onclick=()=>say('Hola Eli. Vamos a por la plaza.');
 }
-const PLAN=[['2026-11-30','Prepárate: haz un examen antiguo del INAP sin estudiar'],['2026-12-07','Crea la rutina: 3 bloques de 25 min'],['2026-12-14','Ajusta tu horario'],['2026-12-21','Navidad: solo 1 lección al día'],['2026-12-28','Navidad: solo 1 lección al día'],
-['2027-01-04','Bloque II · temas 1 y 2: atención e información al ciudadano'],['2027-01-11','Bloque II · tema 3: documento, registro y archivo'],['2027-01-18','Bloque II · tema 4: administración electrónica'],['2027-01-25','Bloque II · temas 5 y 6: informática básica y Windows'],['2027-02-01','Bloque II · temas 7 y 12: explorador de Windows e Internet'],['2027-02-08','Bloque II · tema 8: Word 365'],['2027-02-15','Bloque II · tema 9: Excel 365'],['2027-02-22','Bloque II · temas 10 y 11: Access, Outlook y Teams'],
-['2027-03-01','Tema 1 · Constitución'],['2027-03-08','Temas 2–3'],['2027-03-15','Temas 4–5'],['2027-03-22','Temas 6–7'],['2027-03-29','Temas 8–9'],['2027-04-05','Tema 10'],['2027-04-12','Tema 11 · Procedimiento'],['2027-04-19','Temas 12–13'],['2027-04-26','Temas 14–16'],
-['2027-05-03','Repaso del Bloque II'],['2027-05-10','Repaso temas 1–8'],['2027-05-17','Repaso temas 9–16'],['2027-05-24','Repasa solo tus fallos'],['2027-05-31','Simulacros completos (2 por semana)'],['2027-06-07','Simulacros completos'],['2027-06-14','Último ajuste: dormir bien']];
-// Convocatoria publicada en el BOE el 26-11-2026. El fin de plazo es un cálculo propio (20 días hábiles).
+// 17 semanas desde el 30-11-2026 (unos 4 meses), con 3 sesiones de 1 hora.
+const SEMANAS=17;
+// Convocatoria publicada en el BOE el 26-11-2026.
 function convocatoria(){
- const cerrado=new Date()>=new Date('2026-12-30T00:00');
  return `<div class="card"><h2>Convocatoria 2026</h2>
- <p>${cerrado?'El plazo de solicitud terminó, según nuestro cálculo, el <b>29 de diciembre de 2026</b>.':'Presenta tu solicitud <b>antes de que acabe el 29 de diciembre de 2026</b> (20 días hábiles, cálculo propio). Confírmalo en la sede del INAP y no apures.'}</p>
  <p class="mut">Examen único en dos partes, 110 minutos: hasta 60 preguntas (30 del Bloque I y 30 psicotécnicas) y hasta 50 del Bloque II. Cada error resta 1/3; en blanco no resta.</p>
  <a href="https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24839" target="_blank" rel="noopener" style="color:var(--blue)">Ver la convocatoria en el BOE</a></div>`;
 }
 function plan(){
- const now=new Date();let cur=-1;PLAN.forEach((w,i)=>{const a=new Date(w[0]+'T00:00'),b=new Date(a);b.setDate(b.getDate()+7);if(now>=a&&now<b)cur=i});
- const fmt=s=>new Date(s+'T12:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'});
- M.innerHTML=`<h1>Tu plan</h1><p class="mut">Cada día: 1 lección aquí + 10 min de psicotécnicos. La convocatoria no fija la fecha del examen: junio de 2027 es solo una estimación.</p>
- ${convocatoria()}
- ${PLAN.map((w,i)=>`<label class="wk${i===cur?' cur':''}${S.plan[i]?' done':''}"><input type="checkbox" data-i="${i}" ${S.plan[i]?'checked':''}><div><span class="mut">${fmt(w[0])}${i===cur?' · ahora':''}</span><div class="t">${esc(w[1])}</div></div></label>`).join('')}
- <p class="mut" style="margin-top:14px">La app tiene lecciones de los 16 temas del Bloque I. El Bloque II (12 temas) aún no tiene lecciones aquí.</p>`;
- M.querySelectorAll('input[data-i]').forEach(c=>c.onchange=()=>{S.plan[c.dataset.i]=c.checked;save();plan()});
+ const b1=Math.ceil(CAPS.length/6),hoy=lunes();
+ const filas=Array.from({length:SEMANAS},(_,i)=>{
+  const d=new Date('2026-11-30T12:00');d.setDate(d.getDate()+7*i);const clave=dkey(d),sig=new Date(d);sig.setDate(sig.getDate()+7);
+  const n=S.hechas.filter(h=>h.dia>=clave&&h.dia<dkey(sig)).length;
+  const que=i<b1?'Bloque I: capítulos '+(i*6+1)+' a '+Math.min(CAPS.length,i*6+6):i<SEMANAS-3?'Bloque II (sus lecciones aún no están en la app)':'Repaso general y simulacros';
+  return `<div class="wk${clave===hoy?' cur':''}"><div><span class="mut">Semana ${i+1} · ${d.toLocaleDateString('es-ES',{day:'numeric',month:'short'})}${clave===hoy?' · ahora':''}</span><div>${que}</div><span class="mut">${n} de 3 sesiones</span></div></div>`}).join('');
+ M.innerHTML=`<h1>Tu plan</h1><p class="mut">3 sesiones de 1 hora a la semana. La convocatoria no fija la fecha del examen.</p>
+ ${convocatoria()}${filas}
+ <p class="mut" style="margin-top:14px">La app tiene los 16 temas del Bloque I, en ${CAPS.length} capítulos, y psicotécnicos de práctica. El Bloque II (12 temas) aún no tiene lecciones aquí.</p>`;
 }
 // Huecos de un tema, cada uno enlazado con la ficha de la que sale.
 function huecos(n){
  return((window.HUECOS||{})[n]||[]).map(([frase,...mal])=>{
   const m=frase.match(/^(.*)\[(.+)\](.*)$/),trozo=m[1]+m[2]+m[3],f=L[n].f.find(x=>x[1].includes(trozo));
   if(!f)return null;const j=f[1].indexOf(trozo)+m[1].length;
-  return{k:'gap',f,a:m[2],mal,antes:f[1].slice(0,j),despues:f[1].slice(j+m[2].length),num:/^\d[\d.]*$/.test(m[2])};
+  // Si la respuesta se repite en la ficha, se tapa también, para no regalarla.
+  const otra=new RegExp('(^|[^0-9A-Za-zÀ-ÿ/])'+m[2].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=$|[^0-9A-Za-zÀ-ÿ/])','g'),tapa=t=>t.replace(otra,'$1___');
+  return{k:'gap',f,a:m[2],mal,antes0:f[1].slice(0,j),despues0:f[1].slice(j+m[2].length),antes:tapa(f[1].slice(0,j)),despues:tapa(' '+f[1].slice(j+m[2].length)).slice(1),num:/^\d[\d.]*$/.test(m[2])};
  }).filter(Boolean);
 }
-function lesson(n){
- const lv=S.lv[n]||0,les=L[n],hs=huecos(n);
- const mc=shuf(Q.filter(q=>q.t===n)).slice(0,lv===0?3:5).map(q=>({k:'mc',q}));
- const pick={k:'pick',p:shuf(les.p)[0],all:les.p},match={k:'match',p:les.p};
- let steps=[];
- if(lv===0){
-  // Dos fichas (tres si son las últimas) y enseguida sus huecos.
-  for(let i=0;i<les.f.length;){
-   const grupo=les.f.slice(i,i+(les.f.length-i===3?3:2));i+=grupo.length;
-   grupo.forEach(f=>steps.push({k:'card',f}));
-   steps.push(...shuf(grupo.map(f=>hs.find(h=>h.f===f)).filter(Boolean)));
-  }
-  steps.push(...shuf([...mc,pick]),match);
- }else{
-  // Desde el nivel 3 las cifras se escriben de memoria y salen primero.
-  let sel=shuf(hs);if(lv>=2)sel.sort((a,b)=>b.num-a.num);
-  sel=sel.slice(0,5).map(h=>({...h,w:lv>=2&&h.num}));
-  steps=[...shuf([...sel,...mc,pick]),match];
- }
- run(steps,T[n-1],n);
+const RONDAS={
+ calentamiento:['Calentamiento','Un repaso de capítulos anteriores, para que no se olviden.'],
+ aprende:['Aprende','Lee cada ficha y completa sus huecos.'],
+ vf:['¿Verdadero o falso?','Las mismas ideas, ahora con trampas.'],
+ test:['Preguntas test','Como las del examen, sobre este capítulo.'],
+ memoria:['De memoria','Sin opciones: piensa la respuesta antes de verla.'],
+ caza:['Caza el error','Tres frases, una es mentira. Encuéntrala.'],
+ calent:['Calentamiento','Un repaso de lo que ya has estudiado.'],
+ psico:['Reto psicotécnico','8 minutos contra el reloj: series, cálculo, orden y atención.'],
+ descanso:['Descanso','Levántate, bebe agua y estira 3 minutos.'],
+ rayo:['Relámpago','3 minutos de verdadero o falso. ¿Superas tu récord?'],
+ examen:['Mini examen','Hasta 20 preguntas en 10 minutos. El error resta 1/3 y puedes dejar en blanco.'],
+ extra:['Ronda extra','Todo mezclado, hasta que se quede.']};
+// La frase de la ficha que contiene el hueco, con el valor que se le ponga.
+const frase=(h,v)=>{const i=h.antes0.lastIndexOf('. '),j=h.despues0.indexOf('. ');return h.antes0.slice(i<0?0:i+2)+v+(j<0?h.despues0:h.despues0.slice(0,j+1))};
+function cazar(c){
+ const hs=huecosCap(c),tema=huecos(c.n);
+ return shuf(hs).slice(0,8).map(h=>{
+  const propia=frase(h,''),otras=[];
+  for(const o of[...shuf(hs),...shuf(tema)])if(otras.length<2&&frase(o,o.a)!==frase(h,h.a)&&frase(o,'')!==propia&&!otras.some(x=>frase(x,x.a)===frase(o,o.a)))otras.push(o);
+  return{k:'caza',falsa:h,lineas:shuf([{h,v:azar(h.mal),mentira:true},...otras.map(o=>({h:o,v:o.a}))])};
+ });
 }
-function run(steps,title,n,exam){
- showTabs(false);let i=0,ok=0,ko=0,blank=0,hecho=0;
- const total=steps.length,repite=!!n&&!exam;
- // Solo puntúa el primer intento. En las lecciones, lo fallado vuelve al final.
+const azar=a=>a[Math.random()*a.length|0];
+const huecosCap=c=>{const hs=huecos(c.n);return c.fichas.flatMap(i=>hs.filter(h=>h.f===L[c.n].f[i]))};
+const mcCap=c=>c.preg.map(i=>({k:'mc',q:Q[i]}));
+const modo=(h,m)=>{const s={...h,modo:m};if(m==='vf'){s.v=Math.random()<.5;s.muestra=s.v?h.a:azar(h.mal)}return s};
+const mezcla=h=>modo(h,azar(['elige','vf','memoria']));
+// Hasta 10 ejercicios de lo ya estudiado: primero fallos, luego el último capítulo y el resto al azar.
+function calentamiento(c){
+ const antes=CAPS.filter(x=>x.id!==c.id&&S.cap[x.id]).sort((a,b)=>S.cap[b.id].cuando-S.cap[a.id].cuando);
+ if(!antes.length)return[];
+ const fallos=shuf(antes.flatMap(mcCap).filter(s=>S.fails.includes(s.q.id))).slice(0,4);
+ const recientes=shuf(huecosCap(antes[0])).slice(0,3).map(h=>modo(h,'memoria'));
+ const ya=s=>s.k==='mc'?fallos.some(x=>x.q.id===s.q.id):recientes.some(x=>x.f===s.f&&x.a===s.a);
+ const resto=shuf([...antes.flatMap(huecosCap).map(mezcla),...antes.flatMap(mcCap)]).filter(s=>!ya(s));
+ return shuf([...fallos,...recientes,...resto.slice(0,10-fallos.length-recientes.length)]);
+}
+function pasosDe(c,ronda){
+ const hs=huecosCap(c);
+ if(ronda==='calentamiento')return calentamiento(c);
+ if(ronda==='aprende')return c.fichas.flatMap(i=>{const f=L[c.n].f[i];return[{k:'card',f},...shuf(hs.filter(h=>h.f===f)).map(h=>modo(h,'elige'))]});
+ if(ronda==='vf')return[...shuf(hs).map(h=>modo(h,'vf')),...(c.cierraTema?[{k:'match',p:L[c.n].p}]:[])];
+ if(ronda==='caza')return cazar(c);
+ if(ronda==='test')return shuf(mcCap(c));
+ if(ronda==='memoria')return shuf(hs).map(h=>modo(h,'memoria'));
+ return shuf([...hs.map(mezcla),...mcCap(c)]).slice(0,12);
+}
+// El avance se guarda al acabar cada ronda: se puede cerrar la app y seguir después.
+function capitulo(id){
+ const c=capDe(id);S.ultimo=id;
+ if(!S.med[id])S.med[id]={plan:[...(CAPS.some(x=>x.id!==id&&S.cap[x.id])?['calentamiento']:[]),'aprende','caza','test','memoria'],r:0,ok:0,ko:0,seg:0};
+ save();portadaRonda(c);
+}
+const suma=xp=>{S.xp+=xp;S.days[today()]=(S.days[today()]||0)+xp};
+function portadaRonda(c){
+ const m=S.med[c.id],extra=m.r>=m.plan.length,tipo=extra?'extra':m.plan[m.r],basta=mins(m.seg)>=META;
+ showTabs(false);stop();
+ const otra=`<button class="${basta?'sec':'pri'}" id="go">${extra?'Otra ronda':'Empezar'}</button>`,fin=`<button class="${basta?'pri':'sec'}" id="end">Terminar capítulo</button>`;
+ M.innerHTML=`<div class="top"><button id="x" aria-label="Salir">✕</button><div class="bar"><i style="width:${Math.min(100,m.seg/60/META*100)}%"></i></div></div>
+ <p class="mut">Capítulo ${c.num} · ${esc(c.titulo)}</p><div class="card center"><p class="mut">${extra?'Capítulo completado ✓':`Ronda ${m.r+1} de ${m.plan.length}`}</p><h2>${RONDAS[tipo][0]}</h2><p>${RONDAS[tipo][1]}</p></div>
+ <p class="center">Llevas <b>${mins(m.seg)} de ${META} minutos</b></p>
+ ${!extra?otra:basta?fin+otra:otra+fin}`;
+ scrollTo(0,0);
+ $('x').onclick=()=>{tab='home';render()};
+ $('go').onclick=()=>run(pasosDe(c,tipo),c.titulo,{repite:true,alTerminar:({ok,ko,seg})=>{
+  m.ok+=ok;m.ko+=ko;m.seg+=seg;m.r++;suma(ok);
+  if(m.r===m.plan.length){marcaCapitulo(c.id);suma(10)}
+  save();portadaRonda(c)}});
+ if(extra)$('end').onclick=()=>{delete S.med[c.id];S.ultimo=null;save();
+  celebra('¡Capítulo terminado!',c.titulo,`<div class="big">${mins(m.seg)} min</div><p>${m.ok} aciertos · ${m.ko} fallos al primer intento</p>`,'home')};
+}
+function celebra(h,sub,cuerpo,volver){
+ const cols=['#1240e0','#ffd60a','#ff8a00','#0f8a4b'];showTabs(false);stop();
+ M.innerHTML=`<div class="confetti">${Array.from({length:24},(_,k)=>`<i style="left:${k*4.2}%;background:${cols[k%4]};animation-delay:${(k%6)*.08}s"></i>`).join('')}</div>
+ <div class="center"><h1>${h}</h1><p class="mut">${esc(sub)}</p><div class="card">${cuerpo}</div>
+ <div class="card"><div class="big" style="color:#ff8a00">${estaSemana()} / 3</div><p>sesiones esta semana</p></div>
+ <button class="pri" id="cont">Continuar</button></div>`;
+ scrollTo(0,0);$('cont').onclick=()=>{tab=volver;render()};
+}
+function run(steps,title,op={}){
+ const{exam,repite,alTerminar,limite}=op;
+ showTabs(false);let i=0,ok=0,ko=0,blank=0,hecho=0,seg=0,desde=0,acabado=false,reloj=0;
+ const inicio=Date.now(),queda=()=>Math.max(0,Math.ceil(limite-(Date.now()-inicio)/1000)),mmss=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+ const total=steps.length;
+ // Solo puntúa el primer intento. En los capítulos, lo fallado vuelve al final de la ronda.
  const apunta=(s,g)=>{if(!s.r)g?ok++:ko++;if(!g&&repite)steps.push({...s,r:true});else hecho++};
  const fin=()=>{
-  const nq=ok+ko+blank,gain=(exam?0:10)+ok;S.xp+=gain;S.days[today()]=(S.days[today()]||0)+gain;
-  if(n&&!exam)S.lv[n]=Math.min(3,(S.lv[n]||0)+1);save();
+  if(acabado)return;acabado=true;clearInterval(reloj);
+  if(alTerminar)return alTerminar({ok,ko,blank,seg:Math.round(limite?Math.min(limite,(Date.now()-inicio)/1000):seg)});
+  const nq=ok+ko+blank,gain=(exam?0:10)+ok;suma(gain);save();
   const nota=nq?Math.max(0,(ok-ko/3)/nq*10):0;
-  const cols=['#1240e0','#ffd60a','#ff8a00','#0f8a4b'];
-  M.innerHTML=`<div class="confetti">${Array.from({length:24},(_,k)=>`<i style="left:${k*4.2}%;background:${cols[k%4]};animation-delay:${(k%6)*.08}s"></i>`).join('')}</div>
-  <div class="center"><h1>${exam?'Simulacro terminado':'¡Lección completada!'}</h1><p class="mut">${esc(title)}</p>
-  <div class="card"><div class="big">+${gain} XP</div><p>${ok} aciertos · ${ko} fallos${blank?' · '+blank+' en blanco':''}</p>${nq?`<p><b>Nota: ${nota.toFixed(1)} / 10</b> <span class="mut">(el fallo resta 1/3)</span></p>`:''}</div>
-  <div class="card"><div class="big" style="color:#ff8a00">${streak()}</div><p>días seguidos</p></div>
-  <button class="pri" id="cont">Continuar</button></div>`;
-  $('cont').onclick=()=>{tab=exam||!n?'review':'home';render()};
+  celebra(exam?'Simulacro terminado':'¡Repaso terminado!',title,`<div class="big">+${gain} XP</div><p>${ok} aciertos · ${ko} fallos${blank?' · '+blank+' en blanco':''}</p>${nq?`<p><b>Nota: ${nota.toFixed(1)} / 10</b> <span class="mut">(el fallo resta 1/3)</span></p>`:''}`,'review');
  };
- const next=()=>{i++;i<steps.length?show():fin()};
- function frame(body,foot){M.innerHTML=`<div class="top"><button id="x" aria-label="Salir">✕</button><div class="bar"><i style="width:${hecho/total*100}%"></i></div></div>${steps[i].r?'<p><mark>Otra vez</mark></p>':''}${body}<div class="foot" id="ft"><div class="in">${foot}</div></div>`;$('x').onclick=()=>{render()};scrollTo(0,0)}
+ // El tiempo de cada pantalla cuenta como máximo 90 s, para no sumar pausas.
+ const next=()=>{seg+=Math.min((Date.now()-desde)/1000,90);i++;i<steps.length?show():fin()};
+ function frame(body,foot){M.innerHTML=`<div class="top"><button id="x" aria-label="Salir">✕</button><div class="bar"><i style="width:${hecho/total*100}%"></i></div>${limite?`<span class="reloj" id="reloj">${mmss(queda())}</span>`:''}</div>${steps[i].r?'<p><mark>Otra vez</mark></p>':''}${body}${foot?`<div class="foot" id="ft"><div class="in">${foot}</div></div>`:''}`;$('x').onclick=()=>{acabado=true;clearInterval(reloj);tab='home';render()};scrollTo(0,0)}
  function feedback(good,text,cont){const ft=$('ft');ft.className='foot '+(good?'good':'bad');
   ft.querySelector('.in').innerHTML=`<div class="fb">${good?'¡Bien!':'Casi'}</div>${text?`<div class="fbt">${esc(text)}</div>`:''}${!good&&repite?'<div class="fbt"><b>Volverá a salir al final.</b></div>':''}<button class="pri" id="nx">Continuar</button>`;$('nx').onclick=cont;$('nx').focus()}
+ const elegir=alElegir=>M.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{M.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');alElegir(b);$('ck').disabled=false});
+ const marcar=(buena,elegida)=>M.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.v===buena)b.classList.add('good');else if(b.dataset.v===elegida)b.classList.add('bad')});
+ const opcion=(v,t)=>`<button class="opt" data-v="${esc(v)}">${esc(t)}</button>`,comprobar='<button class="pri" id="ck" disabled>Comprobar</button>';
+ function hueco(s){
+  const vf=s.modo==='vf',escribe=s.modo==='memoria'&&s.num,recuerda=s.modo==='memoria'&&!s.num;
+  const rotulo=vf?'¿Verdadero o falso?':escribe?'Escríbelo de memoria':recuerda?'Piénsalo antes de verlo':'Completa el hueco';
+  const bajo=vf?opcion('1','Verdadero')+opcion('0','Falso'):escribe?'<input class="num" id="in" inputmode="numeric" autocomplete="off" aria-label="Escribe la cifra" placeholder="Escribe la cifra">':recuerda?'':shuf([s.a,...s.mal]).map(o=>opcion(o,o)).join('');
+  frame(`<p class="mut">${rotulo} · ${esc(s.f[0])}</p><p class="q">${esc(s.antes)}${vf?`<mark id="hu">${esc(s.muestra)}</mark>`:'<span class="gap" id="hu">&nbsp;</span>'}${esc(s.despues)}</p><button class="listen" id="ls" style="margin:-8px 0 16px">${spk} Escuchar</button>${bajo}`,
+   recuerda?'<button class="pri" id="ver">Ver respuesta</button>':comprobar);
+  $('ls').onclick=()=>say(s.f[0]+'. '+s.antes+(vf?s.muestra:' … ')+s.despues);
+  const destapa=()=>{const h=$('hu');h.textContent=s.a;h.className='gap good'};
+  if(recuerda){$('ver').onclick=()=>{destapa();$('ft').querySelector('.in').innerHTML='<div class="fb">¿La sabías?</div><button class="pri" id="si">Sí, la sabía</button><button class="sec" id="no">No la sabía</button>';
+   $('si').onclick=()=>{apunta(s,true);next()};$('no').onclick=()=>{apunta(s,false);next()}};return}
+  let sel=null;const limpia=v=>String(v).replace(/[.\s]/g,'');
+  if(escribe){$('in').oninput=e=>{$('ck').disabled=!limpia(e.target.value)};$('in').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('ck').click()}}}
+  elegir(b=>{sel=b.dataset.v;if(!vf)$('hu').textContent=sel});
+  $('ck').onclick=()=>{const g=escribe?limpia($('in').value)===limpia(s.a):vf?(sel==='1')===s.v:sel===s.a;apunta(s,g);destapa();
+   if(escribe){$('in').disabled=true;$('in').classList.add(g?'good':'bad')}
+   marcar(vf?(s.v?'1':'0'):s.a,sel);
+   feedback(g,vf?(s.v?'Es verdadero.':'Es falso. Lo correcto es: '+s.a):g?'':'La respuesta es: '+s.a,next)};
+ }
+ function rapido(s){
+  frame(`<p class="mut">¿Verdadero o falso? · ${esc(s.f[0])}</p><p class="q">${esc(frase(s,'\u0000')).replace('\u0000',`<mark>${esc(s.muestra)}</mark>`)}</p>${opcion('1','Verdadero')}${opcion('0','Falso')}`,'');
+  M.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const g=(b.dataset.v==='1')===s.v;apunta(s,g);M.querySelectorAll('.opt').forEach(x=>x.disabled=true);b.classList.add(g?'good':'bad');setTimeout(()=>{if(!acabado)next()},g?350:900)});
+ }
+ function caza(s){let sel=null;
+  frame(`<p class="mut">Caza el error</p><p class="q">¿Cuál de estas frases es falsa?</p>${s.lineas.map((l,k)=>`<button class="opt frase" data-v="${k}"><small>${esc(l.h.f[0])}</small>${esc(frase(l.h,l.v))}</button>`).join('')}`,comprobar);
+  elegir(b=>{sel=b.dataset.v});
+  const mala=String(s.lineas.findIndex(l=>l.mentira));
+  $('ck').onclick=()=>{const g=sel===mala;apunta(s,g);marcar(mala,sel);feedback(g,'Lo correcto: '+frase(s.falsa,s.falsa.a),next)};
+ }
  function show(){
-  const s=steps[i];stop();
+  const s=steps[i];stop();desde=Date.now();
+  if(s.k==='caza')return caza(s);
+  if(s.rapido)return rapido(s);
   if(s.k==='card'){frame(`<p class="mut">Ficha ${steps.filter((x,j)=>x.k==='card'&&j<=i).length} de ${steps.filter(x=>x.k==='card').length}</p><div class="card"><h2>${esc(s.f[0])}</h2><p style="font-size:20px">${esc(s.f[1])}</p><button class="listen" id="ls">${spk} Escuchar</button></div>`,`<button class="pri" id="nx">Entendido</button>`);
    $('ls').onclick=()=>say(s.f[0]+'. '+s.f[1]);$('nx').onclick=()=>{hecho++;next()};if(S.auto)say(s.f[0]+'. '+s.f[1]);return}
-  if(s.k==='gap'){let sel=null;
-   frame(`<p class="mut">${s.w?'Escríbelo de memoria':'Completa el hueco'} · ${esc(s.f[0])}</p><p class="q">${esc(s.antes)}<span class="gap" id="hu">&nbsp;</span>${esc(s.despues)}</p><button class="listen" id="ls" style="margin:-8px 0 16px">${spk} Escuchar</button>${s.w?'<input class="num" id="in" inputmode="numeric" autocomplete="off" aria-label="Escribe la cifra" placeholder="Escribe la cifra">':shuf([s.a,...s.mal]).map(o=>`<button class="opt" data-v="${esc(o)}">${esc(o)}</button>`).join('')}`,`<button class="pri" id="ck" disabled>Comprobar</button>`);
-   $('ls').onclick=()=>say(s.f[0]+'. '+s.antes+' … '+s.despues);
-   const limpia=v=>String(v).replace(/[.\s]/g,'');
-   if(s.w){$('in').oninput=e=>{$('ck').disabled=!limpia(e.target.value)};$('in').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('ck').click()}}}
-   M.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{M.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=b.dataset.v;$('hu').textContent=sel;$('ck').disabled=false});
-   $('ck').onclick=()=>{const g=s.w?limpia($('in').value)===limpia(s.a):sel===s.a;apunta(s,g);
-    $('hu').textContent=s.a;$('hu').classList.add('good');
-    if(s.w){$('in').disabled=true;$('in').classList.add(g?'good':'bad')}
-    M.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.v===s.a)b.classList.add('good');else if(b.dataset.v===sel)b.classList.add('bad')});
-    feedback(g,g?'':'La respuesta es: '+s.a,next)};return}
-  if(s.k==='mc'){const q=s.q,ord=shuf([0,1,2,3]);let sel=-1;
-   frame(`<p class="mut">Elige la correcta</p><p class="q">${neg(q.q)}</p><button class="listen" id="ls" style="margin:-8px 0 16px">${spk} Escuchar</button>${ord.map(o=>`<button class="opt" data-o="${o}">${esc(q.o[o])}</button>`).join('')}`,
-   `${exam?'<button id="bl" style="margin-bottom:10px">Dejar en blanco</button>':''}<button class="pri" id="ck" disabled>Comprobar</button>`);
+  if(s.k==='gap')return hueco(s);
+  if(s.k==='mc'){const q=s.q,ord=shuf([0,1,2,3]);let sel=null;
+   frame(`<p class="mut">Elige la correcta</p><p class="q">${neg(q.q)}</p><button class="listen" id="ls" style="margin:-8px 0 16px">${spk} Escuchar</button>${ord.map(o=>opcion(o,q.o[o])).join('')}`,
+   `${exam?'<button id="bl" style="margin-bottom:10px">Dejar en blanco</button>':''}${comprobar}`);
    $('ls').onclick=()=>say(q.q+'. '+ord.map((o,k)=>'abcd'[k]+', '+q.o[o]).join('. '));
-   M.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{M.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=+b.dataset.o;$('ck').disabled=false});
+   elegir(b=>{sel=b.dataset.v});
    if(exam)$('bl').onclick=()=>{blank++;hecho++;next()};
-   $('ck').onclick=()=>{const g=sel===q.a;apunta(s,g);
+   $('ck').onclick=()=>{const g=+sel===q.a;apunta(s,g);
     // Un acierto al repetir no borra la pregunta de «Repasar»: conviene volver a verla otro día.
-    const fi=S.fails.indexOf(q.id);if(g&&fi>=0&&!s.r)S.fails.splice(fi,1);if(!g&&fi<0)S.fails.push(q.id);save();
-    M.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const o=+b.dataset.o;if(o===q.a)b.classList.add('good');else if(o===sel)b.classList.add('bad')});
-    feedback(g,q.e,next)};return}
-  if(s.k==='pick'){const p=s.p,opts=shuf([p[1],...shuf(s.all.filter(x=>x!==p).map(x=>x[1])).slice(0,2)]);let sel=null;
-   frame(`<p class="mut">Completa</p><p class="q">${esc(p[0])}: ¿cuál es?</p>${opts.map(o=>`<button class="opt" data-v="${esc(o)}">${esc(o)}</button>`).join('')}`,`<button class="pri" id="ck" disabled>Comprobar</button>`);
-   M.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{M.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=b.dataset.v;$('ck').disabled=false});
-   $('ck').onclick=()=>{const g=sel===p[1];apunta(s,g);M.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.v===p[1])b.classList.add('good');else if(b.dataset.v===sel)b.classList.add('bad')});feedback(g,p[0]+': '+p[1],next)};return}
+    const fi=S.fails.indexOf(q.id);if(!s.psico){if(g&&fi>=0&&!s.r)S.fails.splice(fi,1);if(!g&&fi<0)S.fails.push(q.id);save()}
+    marcar(String(q.a),sel);feedback(g,q.e,next)};return}
   if(s.k==='match'){const L1=shuf(s.p.map((x,k)=>[k,x[0]])),R1=shuf(s.p.map((x,k)=>[k,x[1]]));let a=null,done=0,err=0;
-   frame(`<p class="mut">Une las parejas</p><div class="match"><div style="display:grid;gap:10px">${L1.map(x=>`<button data-k="${x[0]}" data-s="l">${esc(x[1])}</button>`).join('')}</div><div style="display:grid;gap:10px">${R1.map(x=>`<button data-k="${x[0]}" data-s="r">${esc(x[1])}</button>`).join('')}</div></div>`,`<button class="pri" id="ck" disabled>Comprobar</button>`);
+   frame(`<p class="mut">Une las parejas de todo el tema</p><div class="match"><div style="display:grid;gap:10px">${L1.map(x=>`<button data-k="${x[0]}" data-s="l">${esc(x[1])}</button>`).join('')}</div><div style="display:grid;gap:10px">${R1.map(x=>`<button data-k="${x[0]}" data-s="r">${esc(x[1])}</button>`).join('')}</div></div>`,comprobar);
    M.querySelectorAll('.match button').forEach(b=>b.onclick=()=>{
     if(!a||a.dataset.s===b.dataset.s){M.querySelectorAll('.match button').forEach(x=>x.classList.remove('sel'));a=b;b.classList.add('sel');return}
     if(a.dataset.k===b.dataset.k){a.classList.add('done');b.classList.add('done');done++;a=null;if(done===s.p.length){apunta(s,!err);feedback(!err,err?'Repasa estas parejas en las fichas.':'',next)}}
     else{err++;b.classList.add('err');const aa=a;setTimeout(()=>{b.classList.remove('err');aa.classList.remove('sel')},350);a=null}})}
  }
+ if(!steps.length)return fin();
+ if(limite)reloj=setInterval(()=>{const r=$('reloj');if(r)r.textContent=mmss(queda());if(!queda())fin()},500);
  show();
 }
 render();

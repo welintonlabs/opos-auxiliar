@@ -1,6 +1,6 @@
 // Con conexión, al abrir la app se pide la última versión publicada.
 // La copia guardada solo se usa sin conexión o si la red tarda demasiado.
-const C='opos-v2',F=['./','index.html','questions.js','lessons.js','manifest.webmanifest','icon-192.png','icon-512.png'];
+const C='opos-v3',F=['./','index.html','questions.js','lessons.js','ampliacion.js','manifest.webmanifest','icon-192.png','icon-512.png'];
 const ESPERA=4000;
 
 self.addEventListener('install',e=>{

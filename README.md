@@ -6,7 +6,8 @@ Es estática: HTML, CSS y JS sin build ni dependencias.
 ## Archivos
 - `index.html` — la app entera (interfaz, lógica, racha, XP, audio con speechSynthesis)
 - `questions.js` — `window.TEMAS` y `window.PREGUNTAS` (125 preguntas: [tema, pregunta, [4 opciones], índice correcta, explicación])
-- `lessons.js` — `window.LECCIONES` (fichas `f` y parejas `p` por tema) y `window.HUECOS` (ejercicios de completar: la frase debe copiarse tal cual de una ficha, con la respuesta entre corchetes; si se cambia una ficha, cambiar también sus huecos)
+- `lessons.js` — `window.LECCIONES` (fichas `f` y parejas `p` por tema), `window.CAPITULOS` (reparto de fichas y preguntas por capítulo) y `window.HUECOS` (ejercicios de completar: la frase debe copiarse tal cual de una ficha, con la respuesta entre corchetes; si se cambia una ficha, cambiar también sus huecos)
+- `ampliacion.js` — capítulos añadidos del Bloque I (fichas, huecos y preguntas juntos)
 - `manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png` — PWA instalable y offline
 
 ## Despliegue

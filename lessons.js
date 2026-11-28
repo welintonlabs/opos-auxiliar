@@ -311,3 +311,24 @@ window.HUECOS={
 ["Ley [39/2006]","39/2015","4/2023"],
 ["tiene [3] grados","2","4"]]
 };
+
+// Capítulos de cada tema: [título, fichas (posición dentro del tema, desde 0), preguntas (posición en questions.js, desde 0)].
+// Cada ficha y cada pregunta debe estar en un solo capítulo.
+window.CAPITULOS={
+1:[["Fechas, estructura y valores",[0,1,2,3],[0,1,2,3,8]],["Derechos: garantía y suspensión",[4,5,6,7],[4,5,6,7]]],
+2:[["El Tribunal Constitucional",[0,1,2],[9,10,11,12]],["La reforma de la Constitución",[3,4],[13,14]],["La Corona",[5,6,7],[15,16,17]]],
+3:[["Congreso y Senado",[0,1,2,3],[18,19,20,21]],["Funcionamiento y Defensor del Pueblo",[4,5,6,7],[22,23,24,25,26]]],
+4:[["La justicia, el CGPJ y el Fiscal",[0,1,6],[27,28,32,33]],["Los tribunales",[2,3,4,5],[29,30,31,34]]],
+5:[["El Gobierno y la investidura",[0,1,6],[35,36,42]],["El control del Gobierno",[2,3,4,5],[37,38,39,40,41]]],
+6:[["Gobierno Abierto",[0,1],[47]],["Agenda 2030 y los ODS",[2,3],[43,44,45,46,48]]],
+7:[["Publicidad activa y solicitudes",[0,1,2],[53,54]],["Plazos y reclamación",[3,4],[49,50,51,52]]],
+8:[["Órganos centrales",[0,1,2,3],[55,56,59]],["El territorio y el exterior",[4,5],[57,58,60]]],
+9:[["Las Comunidades Autónomas",[0,1,2],[61,62,63,66]],["La Administración local",[3,4,5],[64,65]]],
+10:[["España y los dos Consejos",[0,1,2],[67,70,71,73]],["Parlamento, Comisión y Tribunal",[3,4,5],[68,69,72]]],
+11:[["Las leyes, las fases y los días hábiles",[0,1,2],[77,79]],["Plazos, silencio y notificaciones",[3,4,5],[74,78,81,82,85]],["Recursos y actos nulos",[6,7,8],[75,76,80,83,84]]],
+12:[["Normas, principios y derechos",[0,1,2],[86,89,92]],["Plazos, menores y la Agencia",[3,4,5],[87,88,90,91]]],
+13:[["Clases de empleados, grupos y registro",[0,1,2,6],[93,94,95,101]],["Selección, provisión y situaciones",[3,4,5],[96,97,98,99,100]]],
+14:[["Sueldo y descanso",[0,1,2],[102,103,104,107,108]],["Carrera, faltas y Seguridad Social",[3,4,5],[105,106,109,110]]],
+15:[["Elaboración y aprobación",[0,1,2,3],[111,112,113,114,117]],["Ciclo, gasto y control",[4,5,6],[115,116]]],
+16:[["Igualdad y no discriminación",[0,1,2,3],[118,119,120,121,122]],["Discapacidad y dependencia",[4,5],[123,124]]]
+};
