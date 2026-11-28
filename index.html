@@ -63,6 +63,10 @@ button.pri:disabled{opacity:.45}
 .foot.good{background:var(--okbg);border-color:var(--ok)}.foot.bad{background:var(--kobg);border-color:var(--ko)}
 .fb{font-weight:700;font-size:20px;margin-bottom:4px}.foot.good .fb{color:var(--ok)}.foot.bad .fb{color:var(--ko)}
 .fbt{font-size:16px;margin-bottom:12px}
+.gap{display:inline-block;min-width:3.2em;padding:0 6px;border-bottom:3px solid var(--blue);color:var(--blue);font-weight:700;text-align:center;line-height:1.3}
+.gap.good{color:var(--ok);border-color:var(--ok);background:var(--okbg)}
+.num{width:100%;font:500 24px Lexend,sans-serif;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-align:center}
+.num:focus{outline:3px solid var(--hl)}.num.good{border-color:var(--ok);background:var(--okbg)}.num.bad{border-color:var(--ko);background:var(--kobg)}
 .match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .match button{font-size:16px;min-height:64px;border-bottom-width:4px}
 .match button.sel{border-color:var(--blue);background:var(--soft)}
@@ -164,17 +168,40 @@ function plan(){
  <p class="mut" style="margin-top:14px">La app cubre los 16 temas de leyes. Ofimática aún no tiene lecciones aquí.</p>`;
  M.querySelectorAll('input[data-i]').forEach(c=>c.onchange=()=>{S.plan[c.dataset.i]=c.checked;save();plan()});
 }
+// Huecos de un tema, cada uno enlazado con la ficha de la que sale.
+function huecos(n){
+ return((window.HUECOS||{})[n]||[]).map(([frase,...mal])=>{
+  const m=frase.match(/^(.*)\[(.+)\](.*)$/),trozo=m[1]+m[2]+m[3],f=L[n].f.find(x=>x[1].includes(trozo));
+  if(!f)return null;const j=f[1].indexOf(trozo)+m[1].length;
+  return{k:'gap',f,a:m[2],mal,antes:f[1].slice(0,j),despues:f[1].slice(j+m[2].length),num:/^\d[\d.]*$/.test(m[2])};
+ }).filter(Boolean);
+}
 function lesson(n){
- const lv=S.lv[n]||0,les=L[n],qs=shuf(Q.filter(q=>q.t===n));
- const steps=[];
- if(lv===0)les.f.forEach(f=>steps.push({k:'card',f}));
- const take=lv===0?3:5;qs.slice(0,take).forEach(q=>steps.push({k:'mc',q}));
- const pr=shuf(les.p);steps.splice(lv===0?les.f.length+1:2,0,{k:'pick',p:pr[0],all:les.p});
- steps.push({k:'match',p:les.p});
+ const lv=S.lv[n]||0,les=L[n],hs=huecos(n);
+ const mc=shuf(Q.filter(q=>q.t===n)).slice(0,lv===0?3:5).map(q=>({k:'mc',q}));
+ const pick={k:'pick',p:shuf(les.p)[0],all:les.p},match={k:'match',p:les.p};
+ let steps=[];
+ if(lv===0){
+  // Dos fichas (tres si son las últimas) y enseguida sus huecos.
+  for(let i=0;i<les.f.length;){
+   const grupo=les.f.slice(i,i+(les.f.length-i===3?3:2));i+=grupo.length;
+   grupo.forEach(f=>steps.push({k:'card',f}));
+   steps.push(...shuf(grupo.map(f=>hs.find(h=>h.f===f)).filter(Boolean)));
+  }
+  steps.push(...shuf([...mc,pick]),match);
+ }else{
+  // Desde el nivel 3 las cifras se escriben de memoria y salen primero.
+  let sel=shuf(hs);if(lv>=2)sel.sort((a,b)=>b.num-a.num);
+  sel=sel.slice(0,5).map(h=>({...h,w:lv>=2&&h.num}));
+  steps=[...shuf([...sel,...mc,pick]),match];
+ }
  run(steps,T[n-1],n);
 }
 function run(steps,title,n,exam){
- showTabs(false);let i=0,ok=0,ko=0,blank=0;
+ showTabs(false);let i=0,ok=0,ko=0,blank=0,hecho=0;
+ const total=steps.length,repite=!!n&&!exam;
+ // Solo puntúa el primer intento. En las lecciones, lo fallado vuelve al final.
+ const apunta=(s,g)=>{if(!s.r)g?ok++:ko++;if(!g&&repite)steps.push({...s,r:true});else hecho++};
  const fin=()=>{
   const nq=ok+ko+blank,gain=(exam?0:10)+ok;S.xp+=gain;S.days[today()]=(S.days[today()]||0)+gain;
   if(n&&!exam)S.lv[n]=Math.min(3,(S.lv[n]||0)+1);save();
@@ -188,32 +215,44 @@ function run(steps,title,n,exam){
   $('cont').onclick=()=>{tab=exam||!n?'review':'home';render()};
  };
  const next=()=>{i++;i<steps.length?show():fin()};
- function frame(body,foot){M.innerHTML=`<div class="top"><button id="x" aria-label="Salir">✕</button><div class="bar"><i style="width:${i/steps.length*100}%"></i></div></div>${body}<div class="foot" id="ft"><div class="in">${foot}</div></div>`;$('x').onclick=()=>{render()}}
+ function frame(body,foot){M.innerHTML=`<div class="top"><button id="x" aria-label="Salir">✕</button><div class="bar"><i style="width:${hecho/total*100}%"></i></div></div>${steps[i].r?'<p><mark>Otra vez</mark></p>':''}${body}<div class="foot" id="ft"><div class="in">${foot}</div></div>`;$('x').onclick=()=>{render()};scrollTo(0,0)}
  function feedback(good,text,cont){const ft=$('ft');ft.className='foot '+(good?'good':'bad');
-  ft.querySelector('.in').innerHTML=`<div class="fb">${good?'¡Bien!':'Casi'}</div>${text?`<div class="fbt">${esc(text)}</div>`:''}<button class="pri" id="nx">Continuar</button>`;$('nx').onclick=cont;$('nx').focus()}
+  ft.querySelector('.in').innerHTML=`<div class="fb">${good?'¡Bien!':'Casi'}</div>${text?`<div class="fbt">${esc(text)}</div>`:''}${!good&&repite?'<div class="fbt"><b>Volverá a salir al final.</b></div>':''}<button class="pri" id="nx">Continuar</button>`;$('nx').onclick=cont;$('nx').focus()}
  function show(){
   const s=steps[i];stop();
   if(s.k==='card'){frame(`<p class="mut">Ficha ${steps.filter((x,j)=>x.k==='card'&&j<=i).length} de ${steps.filter(x=>x.k==='card').length}</p><div class="card"><h2>${esc(s.f[0])}</h2><p style="font-size:20px">${esc(s.f[1])}</p><button class="listen" id="ls">${spk} Escuchar</button></div>`,`<button class="pri" id="nx">Entendido</button>`);
-   $('ls').onclick=()=>say(s.f[0]+'. '+s.f[1]);$('nx').onclick=next;if(S.auto)say(s.f[0]+'. '+s.f[1]);return}
+   $('ls').onclick=()=>say(s.f[0]+'. '+s.f[1]);$('nx').onclick=()=>{hecho++;next()};if(S.auto)say(s.f[0]+'. '+s.f[1]);return}
+  if(s.k==='gap'){let sel=null;
+   frame(`<p class="mut">${s.w?'Escríbelo de memoria':'Completa el hueco'} · ${esc(s.f[0])}</p><p class="q">${esc(s.antes)}<span class="gap" id="hu">&nbsp;</span>${esc(s.despues)}</p><button class="listen" id="ls" style="margin:-8px 0 16px">${spk} Escuchar</button>${s.w?'<input class="num" id="in" inputmode="numeric" autocomplete="off" aria-label="Escribe la cifra" placeholder="Escribe la cifra">':shuf([s.a,...s.mal]).map(o=>`<button class="opt" data-v="${esc(o)}">${esc(o)}</button>`).join('')}`,`<button class="pri" id="ck" disabled>Comprobar</button>`);
+   $('ls').onclick=()=>say(s.f[0]+'. '+s.antes+' … '+s.despues);
+   const limpia=v=>String(v).replace(/[.\s]/g,'');
+   if(s.w){$('in').oninput=e=>{$('ck').disabled=!limpia(e.target.value)};$('in').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('ck').click()}}}
+   M.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{M.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=b.dataset.v;$('hu').textContent=sel;$('ck').disabled=false});
+   $('ck').onclick=()=>{const g=s.w?limpia($('in').value)===limpia(s.a):sel===s.a;apunta(s,g);
+    $('hu').textContent=s.a;$('hu').classList.add('good');
+    if(s.w){$('in').disabled=true;$('in').classList.add(g?'good':'bad')}
+    M.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.v===s.a)b.classList.add('good');else if(b.dataset.v===sel)b.classList.add('bad')});
+    feedback(g,g?'':'La respuesta es: '+s.a,next)};return}
   if(s.k==='mc'){const q=s.q,ord=shuf([0,1,2,3]);let sel=-1;
    frame(`<p class="mut">Elige la correcta</p><p class="q">${neg(q.q)}</p><button class="listen" id="ls" style="margin:-8px 0 16px">${spk} Escuchar</button>${ord.map(o=>`<button class="opt" data-o="${o}">${esc(q.o[o])}</button>`).join('')}`,
    `${exam?'<button id="bl" style="margin-bottom:10px">Dejar en blanco</button>':''}<button class="pri" id="ck" disabled>Comprobar</button>`);
    $('ls').onclick=()=>say(q.q+'. '+ord.map((o,k)=>'abcd'[k]+', '+q.o[o]).join('. '));
    M.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{M.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=+b.dataset.o;$('ck').disabled=false});
-   if(exam)$('bl').onclick=()=>{blank++;next()};
-   $('ck').onclick=()=>{const g=sel===q.a;g?ok++:ko++;
-    const fi=S.fails.indexOf(q.id);if(g&&fi>=0)S.fails.splice(fi,1);if(!g&&fi<0)S.fails.push(q.id);save();
+   if(exam)$('bl').onclick=()=>{blank++;hecho++;next()};
+   $('ck').onclick=()=>{const g=sel===q.a;apunta(s,g);
+    // Un acierto al repetir no borra la pregunta de «Repasar»: conviene volver a verla otro día.
+    const fi=S.fails.indexOf(q.id);if(g&&fi>=0&&!s.r)S.fails.splice(fi,1);if(!g&&fi<0)S.fails.push(q.id);save();
     M.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const o=+b.dataset.o;if(o===q.a)b.classList.add('good');else if(o===sel)b.classList.add('bad')});
     feedback(g,q.e,next)};return}
   if(s.k==='pick'){const p=s.p,opts=shuf([p[1],...shuf(s.all.filter(x=>x!==p).map(x=>x[1])).slice(0,2)]);let sel=null;
    frame(`<p class="mut">Completa</p><p class="q">${esc(p[0])}: ¿cuál es?</p>${opts.map(o=>`<button class="opt" data-v="${esc(o)}">${esc(o)}</button>`).join('')}`,`<button class="pri" id="ck" disabled>Comprobar</button>`);
    M.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{M.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=b.dataset.v;$('ck').disabled=false});
-   $('ck').onclick=()=>{const g=sel===p[1];g?ok++:ko++;M.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.v===p[1])b.classList.add('good');else if(b.dataset.v===sel)b.classList.add('bad')});feedback(g,p[0]+': '+p[1],next)};return}
+   $('ck').onclick=()=>{const g=sel===p[1];apunta(s,g);M.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.v===p[1])b.classList.add('good');else if(b.dataset.v===sel)b.classList.add('bad')});feedback(g,p[0]+': '+p[1],next)};return}
   if(s.k==='match'){const L1=shuf(s.p.map((x,k)=>[k,x[0]])),R1=shuf(s.p.map((x,k)=>[k,x[1]]));let a=null,done=0,err=0;
    frame(`<p class="mut">Une las parejas</p><div class="match"><div style="display:grid;gap:10px">${L1.map(x=>`<button data-k="${x[0]}" data-s="l">${esc(x[1])}</button>`).join('')}</div><div style="display:grid;gap:10px">${R1.map(x=>`<button data-k="${x[0]}" data-s="r">${esc(x[1])}</button>`).join('')}</div></div>`,`<button class="pri" id="ck" disabled>Comprobar</button>`);
    M.querySelectorAll('.match button').forEach(b=>b.onclick=()=>{
     if(!a||a.dataset.s===b.dataset.s){M.querySelectorAll('.match button').forEach(x=>x.classList.remove('sel'));a=b;b.classList.add('sel');return}
-    if(a.dataset.k===b.dataset.k){a.classList.add('done');b.classList.add('done');done++;a=null;if(done===s.p.length){err?ko++:ok++;feedback(!err,err?'Repasa estas parejas en las fichas.':'',next)}}
+    if(a.dataset.k===b.dataset.k){a.classList.add('done');b.classList.add('done');done++;a=null;if(done===s.p.length){apunta(s,!err);feedback(!err,err?'Repasa estas parejas en las fichas.':'',next)}}
     else{err++;b.classList.add('err');const aa=a;setTimeout(()=>{b.classList.remove('err');aa.classList.remove('sel')},350);a=null}})}
  }
  show();
